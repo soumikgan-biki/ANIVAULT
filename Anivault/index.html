@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANIVAULT — Anime Discovery &amp; Personal Library</title>
+  <meta
+    name="description"
+    content="ANIVAULT is a cinematic anime discovery platform, personal library, and authorized streaming guide."
+  />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('anivault_profile_v1');
+        var pref = raw ? JSON.parse(raw).theme : 'dark';
+        var resolved =
+          pref === 'light'
+            ? 'light'
+            : pref === 'system'
+            ? window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark'
+            : 'dark';
+        document.documentElement.setAttribute('data-theme', resolved);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- Atmospheric Artwork & Lighting Backdrop -->
+  <div class="ambient-artwork" id="ambientArtwork" aria-hidden="true"></div>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <!-- Sticky Glass Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <button type="button" class="brand-link" id="brandLogoBtn" aria-label="ANIVAULT Home" style="background:none;border:none;padding:0;">
+        <span class="anivault-logo"><span class="logo-ani">ANI</span><span class="logo-vault">VAULT</span></span>
+      </button>
+
+      <nav class="nav-links" id="mainNavLinks" aria-label="Primary Navigation">
+        <button type="button" class="nav-link active" data-nav="home">Home</button>
+        <button type="button" class="nav-link" data-nav="browse">Browse</button>
+        <button type="button" class="nav-link" data-nav="library">Library</button>
+        <button type="button" class="nav-link" data-nav="schedule">Schedule</button>
+        <button type="button" class="nav-link" data-nav="top-anime">Top Anime</button>
+        <button type="button" class="nav-link" data-nav="movies">Movies</button>
+        <button type="button" class="nav-link" data-nav="articles">Articles</button>
+      </nav>
+
+      <!-- Right Controls: Search, Shuffle, Library, User/Profile (immediately before optional Discord) -->
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="openSearchBtn" aria-label="Search Anime" title="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+        <button type="button" class="icon-btn" id="shuffleAnimeBtn" aria-label="Discover Random Anime" title="Shuffle Random Anime">
+          <i class="fa-solid fa-shuffle"></i>
+        </button>
+
+        <button type="button" class="icon-btn" id="openLibraryBtn" aria-label="Open Personal Library" title="Personal Library">
+          <i class="fa-solid fa-bookmark"></i>
+          <span class="badge-count" id="libraryBadgeCount" style="display:none;">0</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="headerProfileBtn" aria-label="Sign In" title="Sign In">
+          <span id="headerProfileIconWrap" style="width:100%;height:100%;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;">
+            <i class="fa-regular fa-user"></i>
+          </span>
+        </button>
+
+        <a id="headerDiscordLink" class="icon-btn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Community Discord" title="Community Discord" style="display:none;">
+          <i class="fa-brands fa-discord"></i>
+        </a>
+
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content container">
+    <!-- 1. HOME VIEW -->
+    <section id="homeView" class="view-section active">
+      <!-- Cinematic Auto-Sliding Hero Carousel -->
+      <div class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="Featured Anime">
+        <div class="hero-slides-layer" id="heroSlidesLayer">
+          <div class="hero-slide active">
+            <div class="hero-content">
+              <div class="skeleton" style="height:26px;width:160px;margin-bottom:14px;"></div>
+              <div class="skeleton" style="height:44px;width:360px;margin-bottom:14px;"></div>
+              <div class="skeleton" style="height:64px;width:100%;max-width:520px;"></div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="hero-arrow prev" id="heroPrevBtn" aria-label="Previous Slide">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" class="hero-arrow next" id="heroNextBtn" aria-label="Next Slide">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <div class="hero-dots" id="heroDots" role="tablist" aria-label="Hero Slides"></div>
+      </div>
+
+      <!-- Horizontal Carousel: Trending Anime -->
+      <section class="section-block" id="trendingSection">
+        <div class="section-header">
+          <h2 class="section-heading"><span class="section-accent-bar"></span> Trending Anime</h2>
+          <div class="carousel-controls">
+            <button type="button" class="btn btn-glass btn-sm" data-nav="top-anime">View All</button>
+            <button type="button" class="icon-btn" data-carousel-prev="trendingTrack" aria-label="Scroll Trending Left" style="width:34px;height:34px;">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" class="icon-btn" data-carousel-next="trendingTrack" aria-label="Scroll Trending Right" style="width:34px;height:34px;">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+        <div class="carousel-shell">
+          <div class="carousel-track" id="trendingTrack"></div>
+        </div>
+      </section>
+
+      <!-- Horizontal Carousel: Popular Anime -->
+      <section class="section-block" id="popularSection">
+        <div class="section-header">
+          <h2 class="section-heading"><span class="section-accent-bar"></span> Popular Anime</h2>
+          <div class="carousel-controls">
+            <button type="button" class="btn btn-glass btn-sm" data-nav="browse">View All</button>
+            <button type="button" class="icon-btn" data-carousel-prev="popularTrack" aria-label="Scroll Popular Left" style="width:34px;height:34px;">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" class="icon-btn" data-carousel-next="popularTrack" aria-label="Scroll Popular Right" style="width:34px;height:34px;">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+        <div class="carousel-shell">
+          <div class="carousel-track" id="popularTrack"></div>
+        </div>
+      </section>
+
+      <!-- Horizontal Carousel: Top Rated Anime -->
+      <section class="section-block" id="topRatedSection">
+        <div class="section-header">
+          <h2 class="section-heading"><span class="section-accent-bar"></span> Top Rated Anime</h2>
+          <div class="carousel-controls">
+            <button type="button" class="btn btn-glass btn-sm" data-nav="top-anime">View All</button>
+            <button type="button" class="icon-btn" data-carousel-prev="topRatedTrack" aria-label="Scroll Top Rated Left" style="width:34px;height:34px;">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" class="icon-btn" data-carousel-next="topRatedTrack" aria-label="Scroll Top Rated Right" style="width:34px;height:34px;">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+        <div class="carousel-shell">
+          <div class="carousel-track" id="topRatedTrack"></div>
+        </div>
+      </section>
+
+      <!-- Horizontal Carousel: Seasonal Anime -->
+      <section class="section-block" id="seasonalSection">
+        <div class="section-header">
+          <h2 class="section-heading"><span class="section-accent-bar"></span> Seasonal Anime</h2>
+          <div class="carousel-controls">
+            <button type="button" class="btn btn-glass btn-sm" data-nav="schedule">Schedule</button>
+            <button type="button" class="icon-btn" data-carousel-prev="seasonalTrack" aria-label="Scroll Seasonal Left" style="width:34px;height:34px;">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" class="icon-btn" data-carousel-next="seasonalTrack" aria-label="Scroll Seasonal Right" style="width:34px;height:34px;">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+        <div class="carousel-shell">
+          <div class="carousel-track" id="seasonalTrack"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 2. BROWSE / DISCOVER VIEW -->
+    <section id="discoverView" class="view-section">
+      <div class="section-header" style="margin-top:28px;">
+        <h1 class="section-heading" style="font-size:1.85rem;"><span class="section-accent-bar"></span> Browse &amp; Discover</h1>
+        <button type="button" class="btn btn-glass btn-sm mobile-filter-toggle" id="mobileFilterToggle">
+          <i class="fa-solid fa-sliders"></i> Filters
+        </button>
+      </div>
+
+      <div class="discover-layout">
+        <aside class="filter-panel glass" id="discoverFilterPanel" aria-label="Anime Filters">
+          <form id="discoverFilterForm">
+            <div class="filter-group">
+              <label class="filter-label" for="filterQuery">Title Keyword</label>
+              <input id="filterQuery" class="filter-control" type="text" placeholder="e.g. Frieren, Cowboy..." />
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filterGenre">Genre</label>
+              <select id="filterGenre" class="filter-control">
+                <option value="">All Genres</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filterType">Format</label>
+              <select id="filterType" class="filter-control">
+                <option value="">All Formats</option>
+                <option value="tv">TV Series</option>
+                <option value="movie">Movie</option>
+                <option value="ova">OVA</option>
+                <option value="ona">ONA</option>
+                <option value="special">Special</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filterStatus">Status</label>
+              <select id="filterStatus" class="filter-control">
+                <option value="">All Status</option>
+                <option value="airing">Airing</option>
+                <option value="complete">Completed</option>
+                <option value="upcoming">Upcoming</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filterYear">Release Year</label>
+              <input id="filterYear" class="filter-control" type="number" min="1960" max="2028" placeholder="e.g. 2024" />
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filterScore">Minimum Score</label>
+              <select id="filterScore" class="filter-control">
+                <option value="">Any Score</option>
+                <option value="9">9.0+</option>
+                <option value="8">8.0+</option>
+                <option value="7">7.0+</option>
+                <option value="6">6.0+</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filterSort">Sort By</label>
+              <select id="filterSort" class="filter-control">
+                <option value="popularity">Popularity</option>
+                <option value="score">Highest Score</option>
+                <option value="start_date">Release Date</option>
+                <option value="title">Alphabetical (A-Z)</option>
+              </select>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:18px;">
+              <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">Apply</button>
+              <button type="button" id="clearFiltersBtn" class="btn btn-glass btn-sm">Clear</button>
+            </div>
+          </form>
+        </aside>
+
+        <div>
+          <div class="anime-grid" id="discoverGrid"></div>
+          <div id="discoverPager" style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:24px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SCHEDULE VIEW -->
+    <section id="scheduleView" class="view-section">
+      <div class="section-header" style="margin-top:28px;flex-wrap:wrap;">
+        <h1 class="section-heading" style="font-size:1.85rem;"><span class="section-accent-bar"></span> Airing Schedule</h1>
+      </div>
+      <div id="scheduleDayTabs" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;">
+        <button type="button" class="btn btn-primary btn-sm" data-day="">All Days</button>
+        <button type="button" class="btn btn-glass btn-sm" data-day="monday">Monday</button>
+        <button type="button" class="btn btn-glass btn-sm" data-day="tuesday">Tuesday</button>
+        <button type="button" class="btn btn-glass btn-sm" data-day="wednesday">Wednesday</button>
+        <button type="button" class="btn btn-glass btn-sm" data-day="thursday">Thursday</button>
+        <button type="button" class="btn btn-glass btn-sm" data-day="friday">Friday</button>
+        <button type="button" class="btn btn-glass btn-sm" data-day="saturday">Saturday</button>
+        <button type="button" class="btn btn-glass btn-sm" data-day="sunday">Sunday</button>
+      </div>
+      <div class="anime-grid" id="scheduleGrid"></div>
+    </section>
+
+    <!-- 4. TOP ANIME VIEW -->
+    <section id="topAnimeView" class="view-section">
+      <div class="section-header" style="margin-top:28px;">
+        <h1 class="section-heading" style="font-size:1.85rem;"><span class="section-accent-bar"></span> Top Ranked Anime</h1>
+      </div>
+      <div class="anime-grid" id="topAnimeGrid"></div>
+      <div id="topAnimePager" style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:24px;"></div>
+    </section>
+
+    <!-- 5. MOVIES VIEW -->
+    <section id="moviesView" class="view-section">
+      <div class="section-header" style="margin-top:28px;">
+        <h1 class="section-heading" style="font-size:1.85rem;"><span class="section-accent-bar"></span> Anime Movies</h1>
+      </div>
+      <div class="anime-grid" id="moviesGrid"></div>
+      <div id="moviesPager" style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:24px;"></div>
+    </section>
+
+    <!-- 6. ARTICLES / NEWS VIEW -->
+    <section id="articlesView" class="view-section">
+      <div class="section-header" style="margin-top:28px;">
+        <h1 class="section-heading" style="font-size:1.85rem;"><span class="section-accent-bar"></span> Anime Articles &amp; News</h1>
+      </div>
+      <div class="anime-grid" id="articlesGrid" style="grid-template-columns:repeat(auto-fill,minmax(290px,1fr));"></div>
+    </section>
+
+    <!-- 7. ANIME DETAIL VIEW -->
+    <section id="detailView" class="view-section">
+      <div id="detailContainer"></div>
+    </section>
+
+    <!-- 8. PERSONAL LIBRARY VIEW -->
+    <section id="libraryView" class="view-section">
+      <div class="section-header" style="margin-top:28px;flex-wrap:wrap;">
+        <h1 class="section-heading" style="font-size:1.85rem;"><span class="section-accent-bar"></span> Personal Library</h1>
+        <span style="font-size:0.82rem;color:var(--text-muted);">Synced to your account when signed in</span>
+      </div>
+
+      <div id="libraryTabs" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;">
+        <button type="button" class="btn btn-primary btn-sm" data-lib-tab="all">All</button>
+        <button type="button" class="btn btn-glass btn-sm" data-lib-tab="watching">Watching</button>
+        <button type="button" class="btn btn-glass btn-sm" data-lib-tab="plan_to_watch">Plan to Watch</button>
+        <button type="button" class="btn btn-glass btn-sm" data-lib-tab="completed">Completed</button>
+        <button type="button" class="btn btn-glass btn-sm" data-lib-tab="on_hold">On Hold</button>
+        <button type="button" class="btn btn-glass btn-sm" data-lib-tab="dropped">Dropped</button>
+        <button type="button" class="btn btn-glass btn-sm" data-lib-tab="favorites">Favorites</button>
+      </div>
+
+      <div class="anime-grid" id="libraryGrid"></div>
+    </section>
+
+    <!-- 9. FULL-SCREEN AUTHENTICATION VIEW (/login, /signup, /forgot-password, /reset-password, /auth/callback) -->
+    <section id="authPageView" class="view-section">
+      <div id="authPageHost"></div>
+    </section>
+
+    <!-- 10. ACCOUNT & SECURITY SETTINGS VIEW (/account) -->
+    <section id="accountView" class="view-section">
+      <div id="accountSettingsHost"></div>
+    </section>
+
+    <!-- 10. 404 FALLBACK VIEW -->
+    <section id="notFoundView" class="view-section">
+      <div class="state-box glass" style="max-width:520px;margin:64px auto;padding:40px 28px;">
+        <div class="anivault-logo" style="margin-bottom:12px;">ANIVAULT</div>
+        <h1 style="margin:0 0 8px;font-size:1.6rem;">Page Not Found</h1>
+        <p style="margin:0 0 22px;color:var(--text-secondary);font-size:0.9rem;">
+          The requested path <code id="notFoundPathText">/unknown</code> does not exist.
+        </p>
+        <button type="button" class="btn btn-primary btn-sm" id="notFoundHomeBtn">
+          <i class="fa-solid fa-house"></i> Return Home
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="anivault-logo" style="font-size:1rem;">ANIVAULT</span>
+        <span>• Anime Discovery &amp; Personal Library</span>
+      </div>
+      <div>Data powered by Tenrai API. Official &amp; authorized streaming links only.</div>
+    </div>
+  </footer>
+
+  <!-- SEARCH OVERLAY -->
+  <div class="overlay-backdrop search-overlay" id="searchOverlay" aria-hidden="true" role="dialog" aria-label="Search Anime">
+    <div class="search-modal-box glass">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <strong style="font-family:'Outfit',sans-serif;font-size:1.05rem;">Search Anime</strong>
+        <button type="button" class="icon-btn" id="closeSearchBtn" aria-label="Close Search" style="width:32px;height:32px;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="search-bar-wrap" id="searchBarWrap">
+        <div class="search-input-row">
+          <i class="fa-solid fa-magnifying-glass" style="color:var(--accent-green);"></i>
+          <input type="text" id="searchOverlayInput" placeholder="Search anime title (Press Enter)..." aria-label="Search anime title" autocomplete="off" />
+          <button type="button" class="btn btn-glass btn-sm" id="clearSearchBtn" style="padding:5px 10px;">Clear</button>
+        </div>
+
+        <!-- Recent Search History Dropdown -->
+        <div class="recent-search-dropdown" id="recentSearchDropdown" aria-hidden="true">
+          <div class="recent-search-header">
+            <span class="recent-search-title">Recent Searches</span>
+            <button type="button" class="recent-clear-btn" id="clearAllSearchHistoryBtn">Clear All</button>
+          </div>
+          <div class="recent-search-list" id="recentSearchList"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 4px;">
+        <p id="searchStatus" style="font-size:0.84rem;color:var(--text-secondary);margin:0;">
+          Type an anime title and press Enter...
+        </p>
+        <button type="button" id="searchViewAllBtn" class="btn btn-primary btn-sm" style="display:none;">
+          View All in Browse
+        </button>
+      </div>
+
+      <div class="anime-grid search-results-scroll" id="searchResultsGrid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;"></div>
+    </div>
+  </div>
+
+  <!-- CHARACTER PROFILE MODAL -->
+  <div class="overlay-backdrop" id="charModal" aria-hidden="true" role="dialog" aria-label="Character Profile">
+    <div class="char-modal-box">
+      <button type="button" class="modal-close-btn" id="closeCharModalBtn" aria-label="Close Character Profile">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="char-media-panel">
+        <div class="char-artwork-frame">
+          <img id="charModalImg" src="" alt="Character" />
+        </div>
+      </div>
+      <div class="char-modal-right">
+        <h2 id="charModalName" style="margin:0;color:var(--accent-cyan);font-size:1.6rem;">Loading...</h2>
+        <div class="char-meta-grid" id="charModalMetaGrid"></div>
+        <div>
+          <h3 style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin:0 0 6px;">Biography</h3>
+          <p id="charModalAbout" style="font-size:0.88rem;color:var(--text-secondary);white-space:pre-line;max-height:190px;overflow-y:auto;margin:0;"></p>
+        </div>
+        <div>
+          <h3 style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin:0 0 6px;">Anime Associations</h3>
+          <div id="charModalAnime" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+        <div>
+          <h3 style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin:0 0 8px;">Japanese Voice Actors</h3>
+          <div id="charModalVa"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EPISODE DETAIL MODAL -->
+  <div class="overlay-backdrop" id="episodeModal" aria-hidden="true" role="dialog" aria-label="Episode Details">
+    <div class="auth-modal-box" style="max-width:560px;">
+      <button type="button" class="modal-close-btn" id="closeEpisodeModalBtn" aria-label="Close Episode Details">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="episodeModalBody"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE DRAWER (Authenticated Users Only) -->
+  <div class="drawer-backdrop" id="profileDrawerBackdrop" aria-hidden="true" role="dialog" aria-label="Account Drawer">
+    <aside class="profile-drawer">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="margin:0;font-size:1.2rem;">My Account</h2>
+        <button type="button" class="icon-btn" id="closeProfileBtn" aria-label="Close Account Drawer" style="width:34px;height:34px;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="profileDrawerBody" style="display:flex;flex-direction:column;gap:16px;flex:1;"></div>
+    </aside>
+  </div>
+
+  <!-- CONFIRMATION DIALOG (Clear Local Cache) -->
+  <div class="overlay-backdrop" id="confirmBackdrop" aria-hidden="true" role="alertdialog" aria-label="Confirm Action" style="z-index:1300;">
+    <div class="confirm-box">
+      <h3 style="margin:0 0 8px;">Clear Local Cache?</h3>
+      <p style="margin:0 0 20px;font-size:0.88rem;color:var(--text-secondary);">
+        This will remove locally cached Watchlist, Favorites, and Viewing History from this browser.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-glass btn-sm" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="confirmOkBtn">Clear Cache</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE ACCOUNT CONFIRMATION DIALOG -->
+  <div class="overlay-backdrop" id="deleteAccountModal" aria-hidden="true" role="alertdialog" aria-label="Delete Account Confirmation" style="z-index:1320;">
+    <div class="confirm-box" style="max-width:450px;">
+      <button type="button" class="modal-close-btn" id="closeDeleteAccountModalBtn" aria-label="Close Delete Account Dialog">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <h3 style="margin:0 0 8px;color:var(--accent-danger, #ef4444);">Delete Account Permanently?</h3>
+      <p style="margin:0 0 14px;font-size:0.86rem;color:var(--text-secondary);line-height:1.55;">
+        This action is permanent and cannot be undone. Your account, profile settings, uploaded avatar, and cloud library will be deleted.
+      </p>
+      <div id="deletePasswordGroup" style="display:none;margin-bottom:12px;">
+        <label class="filter-label" for="deleteCurrentPassword">Current Password (for security verification)</label>
+        <input id="deleteCurrentPassword" class="filter-control" type="password" placeholder="Enter your current password" autocomplete="current-password" />
+      </div>
+      <label class="filter-label" for="deleteConfirmInput">Type DELETE to confirm</label>
+      <input id="deleteConfirmInput" class="filter-control" type="text" placeholder="DELETE" autocomplete="off" style="margin-bottom:12px;" />
+      <div id="deleteAccountError" role="alert" class="status-banner error" style="display:none;margin-bottom:14px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-glass btn-sm" id="cancelDeleteAccountBtn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="confirmDeleteAccountBtn" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#ffffff;">Delete Forever</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/env.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
